@@ -1,0 +1,103 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Napoleon Coin</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#100d1c;color:white;font-family:Arial;text-align:center;padding:20px}
+h1{color:#e4bd65}
+.card{background:#211a35;border:1px solid #49365e;border-radius:18px;padding:18px;margin:14px auto;max-width:430px}
+#napoleon{font-size:100px;cursor:pointer;user-select:none}
+.balance{font-size:27px;color:#ffd76b;font-weight:bold}
+.coin{color:#c6a5ff}
+button{background:#7650b5;color:white;border:0;border-radius:12px;padding:13px 18px;font-size:16px;margin:5px}
+.small{color:#b9aecb;font-size:13px}
+</style>
+</head>
+<body>
+<h1>👑 NAPOLEON COIN</h1>
+<p class="small">Империя начинается с одного нажатия!</p>
+
+<div class="card">
+<div id="rank">Наполеон I</div>
+<div id="napoleon" onclick="tap()">👑</div>
+<div class="balance" id="coins">0 🪙</div>
+<p class="coin" id="special">0 COIN</p>
+<p id="power">За тап: 1 монета</p>
+</div>
+
+<div class="card">
+<h3>💰 Обмен монет</h3>
+<p>1 000 000 🪙 = 1 COIN</p>
+<button onclick="exchange()">Обменять</button>
+</div>
+
+<div class="card">
+<h3>⚡ Улучшение</h3>
+<p id="upgradeInfo">Следующее улучшение: 1 COIN</p>
+<button onclick="upgrade()">Купить улучшение</button>
+</div>
+
+<div class="card">
+<h3>🎁 Ежедневный бонус</h3>
+<button onclick="daily()">Получить 10 000 монет</button>
+</div>
+
+<div class="card">
+<h3>⭐ Магазин COIN</h3>
+<p>1 COIN — 5 ⭐</p>
+<p>10 COIN — 40 ⭐</p>
+<p>100 COIN — 300 ⭐</p>
+<p>1000 COIN — 700 ⭐</p>
+<p class="small">Оплата пока не подключена.</p>
+</div>
+
+<script>
+let coins=Number(localStorage.coins)||0;
+let special=Number(localStorage.special)||0;
+let power=Number(localStorage.power)||1;
+let lastDaily=localStorage.lastDaily||"";
+
+function save(){
+ localStorage.coins=coins;
+ localStorage.special=special;
+ localStorage.power=power;
+ localStorage.lastDaily=lastDaily;
+ render();
+}
+function tap(){coins+=power;save();}
+function exchange(){
+ let amount=Math.floor(coins/1000000);
+ if(!amount)return alert("Нужно 1 000 000 монет!");
+ coins-=amount*1000000;
+ special+=amount;
+ save();
+}
+function upgrade(){
+ if(special<power)return alert("Недостаточно COIN!");
+ special-=power;
+ power*=2;
+ save();
+}
+function daily(){
+ let today=new Date().toISOString().slice(0,10);
+ if(lastDaily===today)return alert("Бонус уже получен!");
+ coins+=10000;
+ lastDaily=today;
+ save();
+}
+function render(){
+ document.getElementById("coins").textContent=coins.toLocaleString("ru-RU")+" 🪙";
+ document.getElementById("special").textContent=special+" COIN";
+ document.getElementById("power").textContent="За тап: "+power+" монет";
+ document.getElementById("upgradeInfo").textContent="Следующее улучшение: "+power+" COIN";
+ document.getElementById("rank").textContent=coins>=100000000?"Наполеон III":coins>=5000000?"Наполеон II":"Наполеон I";
+ document.getElementById("napoleon").textContent=coins>=100000000?"👑🔥":coins>=5000000?"🎖️":"👑";
+}
+render();
+</script>
+</body>
+</html>
